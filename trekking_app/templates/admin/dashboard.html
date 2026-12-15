@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – TrekVista{% endblock %}
+
+{% block content %}
+<div class="px-2">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0"><i class="bi bi-speedometer2 me-2 text-trek"></i>Admin Dashboard</h4>
+            <small class="text-muted">Welcome back, {{ current_user.name }}</small>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-green">
+                <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+                <div class="stat-value">{{ total_users }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-blue">
+                <div class="stat-icon"><i class="bi bi-person-badge-fill"></i></div>
+                <div class="stat-value">{{ total_staff }}</div>
+                <div class="stat-label">Staff Members</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-orange">
+                <div class="stat-icon"><i class="bi bi-map-fill"></i></div>
+                <div class="stat-value">{{ total_treks }}</div>
+                <div class="stat-label">Total Treks</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card stat-purple">
+                <div class="stat-icon"><i class="bi bi-journal-check"></i></div>
+                <div class="stat-value">{{ total_bookings }}</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Chart -->
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-bar-chart-fill me-2 text-trek"></i>Bookings per Trek</h6>
+                </div>
+                <div class="card-body">
+                    <canvas id="bookingsChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <!-- Recent Bookings -->
+        <div class="col-lg-5">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white border-0 pt-3 d-flex justify-content-between">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-trek"></i>Recent Bookings</h6>
+                    <a href="{{ url_for('admin.bookings') }}" class="btn btn-sm btn-outline-trek">View All</a>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for b in recent_bookings %}
+                        <div class="list-group-item px-3 py-2">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <div class="fw-semibold small">{{ b.trekker.name }}</div>
+                                    <div class="text-muted" style="font-size:0.78rem">{{ b.trek.name }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <span class="badge {% if b.status == 'Confirmed' %}bg-success{% elif b.status == 'Cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                        {{ b.status }}
+                                    </span>
+                                    <div class="text-muted mt-1" style="font-size:0.75rem">₹{{ b.total_price|int }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="list-group-item text-muted text-center py-4">No bookings yet.</div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-3 mt-2">
+        <div class="col-12">
+            <h6 class="fw-bold text-muted">Quick Actions</h6>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ url_for('admin.add_trek') }}" class="btn btn-trek w-100">
+                <i class="bi bi-plus-circle me-2"></i>Add Trek
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ url_for('admin.add_staff') }}" class="btn btn-outline-trek w-100">
+                <i class="bi bi-person-plus me-2"></i>Add Staff
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ url_for('admin.bookings') }}" class="btn btn-outline-secondary w-100">
+                <i class="bi bi-journal-text me-2"></i>All Bookings
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a href="{{ url_for('admin.users') }}" class="btn btn-outline-secondary w-100">
+                <i class="bi bi-people me-2"></i>Manage Users
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const ctx = document.getElementById('bookingsChart').getContext('2d');
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ trek_names | tojson }},
+        datasets: [{
+            label: 'Bookings',
+            data: {{ trek_bookings | tojson }},
+            backgroundColor: 'rgba(34,139,34,0.7)',
+            borderColor: 'rgba(34,139,34,1)',
+            borderWidth: 1,
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+});
+</script>
+{% endblock %}

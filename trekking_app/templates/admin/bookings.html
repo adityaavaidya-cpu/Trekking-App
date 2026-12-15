@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}All Bookings – TrekVista{% endblock %}
+
+{% block content %}
+<div class="px-2">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0"><i class="bi bi-journal-check me-2 text-trek"></i>All Bookings</h4>
+        <span class="badge bg-secondary fs-6">{{ bookings|length }} total</span>
+    </div>
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>User</th>
+                            <th>Trek</th>
+                            <th>Persons</th>
+                            <th>Amount</th>
+                            <th>Booked On</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td class="text-muted small">{{ b.id }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ b.trekker.name }}</div>
+                                <small class="text-muted">{{ b.trekker.email }}</small>
+                            </td>
+                            <td>
+                                <div>{{ b.trek.name }}</div>
+                                <small class="text-muted">{{ b.trek.location }}</small>
+                            </td>
+                            <td class="text-center">{{ b.num_persons }}</td>
+                            <td>₹{{ b.total_price|int }}</td>
+                            <td><small>{{ b.booking_date.strftime('%d %b %Y') }}</small></td>
+                            <td>
+                                <span class="badge {% if b.status == 'Confirmed' %}bg-success{% elif b.status == 'Cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                    {{ b.status }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if b.status == 'Confirmed' %}
+                                <form action="{{ url_for('admin.cancel_booking', booking_id=b.id) }}" method="POST" class="d-inline"
+                                      onsubmit="return confirm('Cancel this booking?')">
+                                    <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted small">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="8" class="text-center text-muted py-4">No bookings found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

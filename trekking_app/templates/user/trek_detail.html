@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}{{ trek.name }} – TrekVista{% endblock %}
+
+{% block content %}
+<div class="px-2">
+    <div class="d-flex align-items-center mb-4">
+        <a href="{{ url_for('user.treks') }}" class="btn btn-sm btn-outline-secondary me-3">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h4 class="fw-bold mb-0">{{ trek.name }}</h4>
+            <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ trek.location }}</small>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left: Details -->
+        <div class="col-lg-8">
+            {% if trek.image_url %}
+            <img src="{{ trek.image_url }}" class="img-fluid rounded-3 mb-4 w-100" style="max-height:340px;object-fit:cover" alt="{{ trek.name }}"
+                 onerror="this.style.display='none'">
+            {% endif %}
+
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">About this Trek</h5>
+                    <p class="text-muted">{{ trek.description or 'No description available.' }}</p>
+                    <hr>
+                    <div class="row g-3">
+                        <div class="col-6 col-md-3 text-center">
+                            <div class="text-trek fs-4"><i class="bi bi-calendar-range"></i></div>
+                            <div class="fw-semibold">{{ trek.duration_days }} Days</div>
+                            <div class="text-muted small">Duration</div>
+                        </div>
+                        <div class="col-6 col-md-3 text-center">
+                            <div class="text-trek fs-4"><i class="bi bi-speedometer"></i></div>
+                            <div class="fw-semibold">{{ trek.difficulty }}</div>
+                            <div class="text-muted small">Difficulty</div>
+                        </div>
+                        <div class="col-6 col-md-3 text-center">
+                            <div class="text-trek fs-4"><i class="bi bi-people"></i></div>
+                            <div class="fw-semibold">{{ trek.available_slots }}/{{ trek.total_slots }}</div>
+                            <div class="text-muted small">Slots Left</div>
+                        </div>
+                        <div class="col-6 col-md-3 text-center">
+                            <div class="text-trek fs-4"><i class="bi bi-person-badge"></i></div>
+                            <div class="fw-semibold">{{ trek.assigned_staff.name if trek.assigned_staff else 'TBD' }}</div>
+                            <div class="text-muted small">Guide</div>
+                        </div>
+                    </div>
+                    {% if trek.start_date %}
+                    <hr>
+                    <div class="row">
+                        <div class="col-6">
+                            <span class="text-muted small">Start Date:</span>
+                            <span class="fw-semibold ms-2">{{ trek.start_date.strftime('%d %B %Y') }}</span>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted small">End Date:</span>
+                            <span class="fw-semibold ms-2">{{ trek.end_date.strftime('%d %B %Y') if trek.end_date else '—' }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Booking Card -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow booking-card sticky-lg-top" style="top:80px">
+                <div class="card-body p-4">
+                    <div class="text-center mb-3">
+                        <span class="fs-2 fw-bold text-trek">₹{{ trek.price|int }}</span>
+                        <span class="text-muted"> / person</span>
+                    </div>
+                    <div class="mb-3">
+                        <span class="badge {% if trek.status == 'Open' %}bg-success{% elif trek.status == 'Closed' %}bg-secondary{% else %}bg-danger{% endif %} w-100 py-2 fs-6">
+                            {{ trek.status }}
+                        </span>
+                    </div>
+
+                    {% if already_booked %}
+                    <div class="alert alert-success text-center py-2">
+                        <i class="bi bi-check-circle me-2"></i>You've booked this trek!
+                    </div>
+                    <a href="{{ url_for('user.my_bookings') }}" class="btn btn-outline-trek w-100">View My Bookings</a>
+                    {% elif trek.status == 'Open' and trek.available_slots > 0 %}
+                    <form method="POST" action="{{ url_for('user.book_trek', trek_id=trek.id) }}" id="bookForm">
+                        <div class="mb-3">
+                            <label class="form-label">Number of Persons</label>
+                            <input type="number" name="num_persons" id="numPersons" class="form-control text-center"
+                                   min="1" max="{{ trek.available_slots }}" value="1" required>
+                            <small class="text-muted">Max {{ trek.available_slots }} slots</small>
+                        </div>
+                        <div class="mb-3 p-2 bg-light rounded">
+                            <div class="d-flex justify-content-between">
+                                <span>Price per person</span>
+                                <span>₹{{ trek.price|int }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between fw-bold border-top mt-1 pt-1">
+                                <span>Total</span>
+                                <span id="totalPrice">₹{{ trek.price|int }}</span>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-trek w-100 py-2"
+                                onclick="return confirm('Confirm booking?')">
+                            <i class="bi bi-check-circle me-2"></i>Book Now
+                        </button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-warning text-center">
+                        {% if trek.available_slots == 0 %}All slots are full.{% else %}This trek is not open for booking.{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const pricePerPerson = {{ trek.price }};
+document.getElementById('numPersons')?.addEventListener('input', function() {
+    const total = (parseInt(this.value) || 1) * pricePerPerson;
+    document.getElementById('totalPrice').textContent = '₹' + Math.round(total).toLocaleString();
+});
+</script>
+{% endblock %}

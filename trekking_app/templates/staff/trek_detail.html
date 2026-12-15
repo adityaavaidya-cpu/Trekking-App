@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ trek.name }} – Staff{% endblock %}
+
+{% block content %}
+<div class="px-2">
+    <div class="d-flex align-items-center mb-4">
+        <a href="{{ url_for('staff.dashboard') }}" class="btn btn-sm btn-outline-secondary me-3">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h4 class="fw-bold mb-0">{{ trek.name }}</h4>
+            <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ trek.location }}</small>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3">Trek Info</h6>
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr><td class="text-muted">Status</td>
+                            <td><span class="badge {% if trek.status == 'Open' %}bg-success{% elif trek.status == 'Closed' %}bg-secondary{% else %}bg-danger{% endif %}">{{ trek.status }}</span></td></tr>
+                        <tr><td class="text-muted">Difficulty</td><td>{{ trek.difficulty }}</td></tr>
+                        <tr><td class="text-muted">Duration</td><td>{{ trek.duration_days }} days</td></tr>
+                        <tr><td class="text-muted">Price</td><td>₹{{ trek.price|int }}</td></tr>
+                        <tr><td class="text-muted">Slots</td><td>{{ trek.available_slots }}/{{ trek.total_slots }}</td></tr>
+                        <tr><td class="text-muted">Start</td><td>{{ trek.start_date or '—' }}</td></tr>
+                        <tr><td class="text-muted">End</td><td>{{ trek.end_date or '—' }}</td></tr>
+                    </table>
+                    <hr>
+                    <h6 class="fw-bold">Update Status</h6>
+                    <form method="POST" action="{{ url_for('staff.update_status', trek_id=trek.id) }}">
+                        <div class="input-group">
+                            <select name="status" class="form-select">
+                                {% for s in ['Open','Closed','Cancelled'] %}
+                                <option value="{{ s }}" {% if trek.status == s %}selected{% endif %}>{{ s }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-trek" type="submit">Update</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 pt-3">
+                    <h6 class="fw-bold mb-0">Bookings for this Trek ({{ bookings|length }})</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr><th>User</th><th>Persons</th><th>Amount</th><th>Date</th><th>Status</th><th>Action</th></tr>
+                            </thead>
+                            <tbody>
+                                {% for b in bookings %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ b.trekker.name }}</div>
+                                        <small class="text-muted">{{ b.trekker.email }}</small>
+                                    </td>
+                                    <td>{{ b.num_persons }}</td>
+                                    <td>₹{{ b.total_price|int }}</td>
+                                    <td><small>{{ b.booking_date.strftime('%d %b %Y') }}</small></td>
+                                    <td>
+                                        <span class="badge {% if b.status == 'Confirmed' %}bg-success{% elif b.status == 'Cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                            {{ b.status }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if b.status == 'Confirmed' %}
+                                        <form action="{{ url_for('staff.complete_booking', booking_id=b.id) }}" method="POST" class="d-inline">
+                                            <button class="btn btn-sm btn-outline-success">Complete</button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="6" class="text-center text-muted py-3">No bookings yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

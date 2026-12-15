@@ -1,0 +1,122 @@
+/* ── TrekVista – Main Styles ── */
+:root {
+    --trek-green: #228B22;
+    --trek-green-light: #2da52d;
+    --trek-green-pale: #e8f5e8;
+}
+
+body { background: #f5f7fa; font-family: 'Segoe UI', system-ui, sans-serif; }
+
+/* Auth pages */
+.auth-body { background: linear-gradient(135deg, #1a3a1a 0%, #2d5a27 40%, #4a8c3f 100%); min-height: 100vh; }
+.auth-overlay { min-height: 100vh; }
+.auth-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.brand-icon {
+    width: 64px; height: 64px;
+    background: var(--trek-green);
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; color: #fff;
+    margin: 0 auto;
+}
+
+/* Navbar */
+.bg-trek { background: linear-gradient(135deg, #1a3a1a 0%, #2a5a24 100%) !important; }
+.navbar-brand { font-size: 1.3rem; letter-spacing: 0.5px; }
+
+/* Buttons */
+.btn-trek {
+    background: var(--trek-green);
+    border-color: var(--trek-green);
+    color: #fff;
+    border-radius: 8px;
+    font-weight: 500;
+}
+.btn-trek:hover { background: var(--trek-green-light); border-color: var(--trek-green-light); color: #fff; }
+.btn-outline-trek {
+    border-color: var(--trek-green);
+    color: var(--trek-green);
+    border-radius: 8px;
+    font-weight: 500;
+}
+.btn-outline-trek:hover { background: var(--trek-green); color: #fff; }
+.text-trek { color: var(--trek-green) !important; }
+
+/* Stat Cards */
+.stat-card {
+    border-radius: 12px;
+    padding: 1.2rem 1rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    color: #fff;
+}
+.stat-green  { background: linear-gradient(135deg, #228B22, #56c456); }
+.stat-blue   { background: linear-gradient(135deg, #1565c0, #42a5f5); }
+.stat-orange { background: linear-gradient(135deg, #e65100, #ff9800); }
+.stat-purple { background: linear-gradient(135deg, #6a1b9a, #ab47bc); }
+.stat-icon   { font-size: 1.8rem; opacity: 0.8; margin-bottom: 0.3rem; }
+.stat-value  { font-size: 1.8rem; font-weight: 700; line-height: 1; }
+.stat-label  { font-size: 0.78rem; opacity: 0.85; margin-top: 0.2rem; }
+
+/* Trek Cards */
+.trek-card { border-radius: 12px; transition: transform 0.2s, box-shadow 0.2s; }
+.trek-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important; }
+.trek-img { height: 160px; object-fit: cover; border-radius: 12px 12px 0 0; }
+
+/* Booking Card */
+.booking-card { border-radius: 14px; }
+
+/* Profile Avatar */
+.profile-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--trek-green);
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Trek Icon Box */
+.trek-icon-box {
+    width: 48px; height: 48px;
+    border-radius: 10px;
+    background: var(--trek-green-pale);
+    color: var(--trek-green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+}
+
+/* Table */
+.table thead th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #666; }
+
+/* Cards */
+.card { border-radius: 12px; }
+.card-header { border-radius: 12px 12px 0 0 !important; }
+
+/* Responsive tweaks */
+@media (max-width: 576px) {
+    .stat-value { font-size: 1.4rem; }
+    .stat-icon  { font-size: 1.4rem; }
+    .container-fluid { padding-left: 12px; padding-right: 12px; }
+}
+
+/* Input focus */
+.form-control:focus, .form-select:focus {
+    border-color: var(--trek-green);
+    box-shadow: 0 0 0 0.2rem rgba(34,139,34,0.2);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f0f0f0; }
+::-webkit-scrollbar-thumb { background: #aaa; border-radius: 3px; }

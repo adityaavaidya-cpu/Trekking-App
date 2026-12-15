@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – TrekVista{% endblock %}
+
+{% block content %}
+<div class="px-2">
+    <div class="mb-4">
+        <h4 class="fw-bold mb-0"><i class="bi bi-house me-2 text-trek"></i>Welcome, {{ current_user.name }}!</h4>
+        <small class="text-muted">Ready for your next adventure?</small>
+    </div>
+
+    <!-- Stats -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-blue">
+                <div class="stat-icon"><i class="bi bi-journal-check"></i></div>
+                <div class="stat-value">{{ bookings|length }}</div>
+                <div class="stat-label">Total Bookings</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-green">
+                <div class="stat-icon"><i class="bi bi-check-circle"></i></div>
+                <div class="stat-value">{{ bookings|selectattr('status','eq','Confirmed')|list|length }}</div>
+                <div class="stat-label">Confirmed</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-purple">
+                <div class="stat-icon"><i class="bi bi-trophy"></i></div>
+                <div class="stat-value">{{ bookings|selectattr('status','eq','Completed')|list|length }}</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card stat-orange">
+                <div class="stat-icon"><i class="bi bi-currency-rupee"></i></div>
+                <div class="stat-value">₹{{ bookings|sum(attribute='total_price')|int }}</div>
+                <div class="stat-label">Total Spent</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Treks -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Available Treks</h5>
+        <a href="{{ url_for('user.treks') }}" class="btn btn-sm btn-outline-trek">View All</a>
+    </div>
+    <div class="row g-3 mb-4">
+        {% for t in treks %}
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm trek-card h-100">
+                {% if t.image_url %}
+                <img src="{{ t.image_url }}" class="card-img-top trek-img" alt="{{ t.name }}" onerror="this.style.display='none'">
+                {% endif %}
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span class="badge {% if t.difficulty == 'Easy' %}bg-success{% elif t.difficulty == 'Moderate' %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ t.difficulty }}</span>
+                        <small class="text-muted">{{ t.available_slots }} slots left</small>
+                    </div>
+                    <h6 class="fw-bold">{{ t.name }}</h6>
+                    <p class="text-muted small mb-2"><i class="bi bi-geo-alt me-1"></i>{{ t.location }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="fw-bold text-trek">₹{{ t.price|int }}</span>
+                        <a href="{{ url_for('user.trek_detail', trek_id=t.id) }}" class="btn btn-sm btn-trek">Book Now</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12"><div class="alert alert-info">No treks available right now. Check back soon!</div></div>
+        {% endfor %}
+    </div>
+
+    <!-- Recent Bookings -->
+    <h5 class="fw-bold mb-3">My Recent Bookings</h5>
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Trek</th><th>Date</th><th>Persons</th><th>Amount</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings[:5] %}
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">{{ b.trek.name }}</div>
+                                <small class="text-muted">{{ b.trek.location }}</small>
+                            </td>
+                            <td><small>{{ b.booking_date.strftime('%d %b %Y') }}</small></td>
+                            <td>{{ b.num_persons }}</td>
+                            <td>₹{{ b.total_price|int }}</td>
+                            <td>
+                                <span class="badge {% if b.status == 'Confirmed' %}bg-success{% elif b.status == 'Cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                                    {{ b.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted py-3">No bookings yet. <a href="{{ url_for('user.treks') }}">Explore treks!</a></td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

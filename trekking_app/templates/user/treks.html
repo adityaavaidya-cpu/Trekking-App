@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Explore Treks – TrekVista{% endblock %}
+
+{% block content %}
+<div class="px-2">
+    <h4 class="fw-bold mb-4"><i class="bi bi-map me-2 text-trek"></i>Explore Treks</h4>
+
+    <!-- Search & Filter -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body py-3">
+            <form method="GET" action="{{ url_for('user.treks') }}" class="row g-2 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label small text-muted mb-1">Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="bi bi-search"></i></span>
+                        <input type="text" name="q" class="form-control" placeholder="Trek name or location…" value="{{ query }}">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small text-muted mb-1">Difficulty</label>
+                    <select name="difficulty" class="form-select">
+                        <option value="">All Levels</option>
+                        {% for d in ['Easy','Moderate','Hard'] %}
+                        <option value="{{ d }}" {% if difficulty == d %}selected{% endif %}>{{ d }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-trek flex-fill">Search</button>
+                    <a href="{{ url_for('user.treks') }}" class="btn btn-outline-secondary">Reset</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if treks %}
+    <div class="row g-4">
+        {% for t in treks %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card border-0 shadow-sm trek-card h-100">
+                {% if t.image_url %}
+                <img src="{{ t.image_url }}" class="card-img-top trek-img" alt="{{ t.name }}" onerror="this.style.display='none'">
+                {% endif %}
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="badge {% if t.difficulty == 'Easy' %}bg-success{% elif t.difficulty == 'Moderate' %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+                            {{ t.difficulty }}
+                        </span>
+                        <span class="badge bg-light text-dark border">{{ t.available_slots }} slots left</span>
+                    </div>
+                    <h5 class="fw-bold">{{ t.name }}</h5>
+                    <p class="text-muted small"><i class="bi bi-geo-alt me-1"></i>{{ t.location }}</p>
+                    <p class="text-muted small">{{ t.description[:80] ~ '…' if t.description and t.description|length > 80 else t.description }}</p>
+                    <div class="d-flex gap-3 small text-muted mb-3">
+                        <span><i class="bi bi-calendar-range me-1"></i>{{ t.duration_days }} days</span>
+                        {% if t.start_date %}<span><i class="bi bi-calendar me-1"></i>{{ t.start_date.strftime('%d %b') }}</span>{% endif %}
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold fs-5 text-trek">₹{{ t.price|int }}</span>
+                    <a href="{{ url_for('user.trek_detail', trek_id=t.id) }}" class="btn btn-trek btn-sm px-3">View & Book</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="bi bi-search display-3 text-muted"></i>
+        <h5 class="mt-3 text-muted">No treks found</h5>
+        <p class="text-muted">Try a different search or <a href="{{ url_for('user.treks') }}">clear filters</a></p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
